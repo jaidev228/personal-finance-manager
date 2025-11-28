@@ -1,0 +1,27 @@
+version: '3.8'
+services:
+  redis:
+    image: redis:7
+    container_name: redis
+    ports:
+      - "6379:6379"
+
+  jaeger:
+    image: jaegertracing/all-in-one:1.43
+    container_name: jaeger
+    ports:
+      - "16686:16686"
+      - "14268:14268"
+
+  gateway:
+    build: ./gateway
+    container_name: gateway
+    ports:
+      - "8080:8080"
+    depends_on:
+      - redis
+      - budget-service
+      - expense-service
+      - notification-service
+    environment:
+      - SPRING_PROFILES_ACTIVE=default
